@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            // O afinador usa o microfone, então precisa ser permitido para a própria origem.
+            value: "camera=(), microphone=(self), geolocation=()",
           },
         ],
       },

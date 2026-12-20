@@ -37,7 +37,17 @@ export async function POST(req: Request) {
 
   const passwordHash = await hashPassword(password);
   const slug = uniqueSlug(stageName, (candidate) => isSlugTaken(db, candidate));
-  const user = createUser(db, { email, passwordHash, stageName, slug });
+
+  let user;
+  try {
+    user = createUser(db, { email, passwordHash, stageName, slug });
+  } catch (error) {
+    // Corrida entre duas requisições com o mesmo e-mail: o UNIQUE do banco decide.
+    if (error instanceof Error && error.message.includes("UNIQUE constraint")) {
+      return jsonError("Já existe uma conta com esse e-mail.", 409);
+    }
+    throw error;
+  }
 
   await startSession(user.id);
   return NextResponse.json({ user: toPublicUser(user) }, { status: 201 });

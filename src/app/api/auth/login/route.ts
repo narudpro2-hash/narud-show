@@ -16,6 +16,10 @@ import { loginSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
+// Hash fictício no mesmo formato do real: em login com e-mail inexistente,
+// o scrypt roda igual, evitando descobrir contas pelo tempo de resposta.
+const DUMMY_PASSWORD_HASH = `scrypt$${"0".repeat(32)}$${"0".repeat(128)}`;
+
 export async function POST(req: Request) {
   const originError = checkSameOrigin(req);
   if (originError) return originError;
@@ -29,7 +33,10 @@ export async function POST(req: Request) {
   if (!parsed.success) return jsonError(zodErrorMessage(parsed.error), 422);
 
   const user = findUserByEmail(getDb(), parsed.data.email);
-  const valid = user ? await verifyPassword(parsed.data.password, user.passwordHash) : false;
+  const valid = await verifyPassword(
+    parsed.data.password,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+  );
   if (!user || !valid) {
     return jsonError("E-mail ou senha inválidos.", 401);
   }
