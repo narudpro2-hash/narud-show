@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS public.songs (
   notes TEXT NOT NULL DEFAULT '',
   reference_url TEXT NOT NULL DEFAULT '',
   active BOOLEAN NOT NULL DEFAULT true,
+  share_token TEXT UNIQUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

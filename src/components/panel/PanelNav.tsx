@@ -11,6 +11,7 @@ const links = [
   { href: "/painel", label: "Visão geral" },
   { href: "/painel/repertorio", label: "Repertório" },
   { href: "/painel/ao-vivo", label: "Ao vivo" },
+  { href: "/painel/biblioteca", label: "Biblioteca" },
   { href: "/painel/ferramentas", label: "Ferramentas" },
   { href: "/painel/perfil", label: "Perfil" },
 ];

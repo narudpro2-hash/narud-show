@@ -14,6 +14,7 @@ Parte do ecossistema **ND System**.
 - **Gorjetas via Pix**: gera BR Code (Copia e Cola) e QR Code direto para a chave Pix do músico, com valor definido ou livre. O dinheiro vai para a conta do músico; o app só registra e o músico confirma o recebimento.
 - **Painel ao vivo** (`/painel/ao-vivo`): pedidos e gorjetas atualizados a cada 5s, com aceitar/colocar na fila, tocar, concluir, recusar e confirmar gorjeta recebida.
 - **Ferramentas de palco** (`/painel/ferramentas`): teleprompter com letra/cifra das músicas do repertório (rolagem automática com velocidade e tamanho ajustáveis) e afinador cromático que usa o microfone do navegador (algoritmo YIN; nada é gravado ou enviado).
+- **Biblioteca musical** (`/painel/biblioteca`): letras/cifras e referências do repertório com busca no conteúdo, filtro por categoria e **links compartilhados** por música (`/b/[token]`, somente leitura, revogáveis) para enviar à banda.
 - **QR Code do show** no painel para imprimir ou mostrar no palco.
 - **PWA**: manifest, ícones e service worker básico (instalável; cache simples de assets).
 
@@ -106,6 +107,7 @@ Os testes cobrem:
 
 - `pix.test.ts`: TLV, CRC16-CCITT e montagem do BR Code (inclui vetor oficial)
 - `pitch.test.ts`: detecção de tom (YIN) com senoides sintéticas e conversão frequência → nota/cents
+- `share.test.ts`: formato e unicidade dos tokens de link público
 - `slug.test.ts`: normalização e unicidade de slugs
 - `auth-core.test.ts`: hash/verificação de senha e tokens de sessão
 - `validation.test.ts`: schemas zod
@@ -129,6 +131,5 @@ pnpm test
 
 - Conectar Supabase/Postgres com credenciais em `.env.local` (migrar repositórios de SQLite).
 - Recuperação de senha e verificação de e-mail.
-- Biblioteca musical e links de referência compartilhados (fase 2 restante).
 - Histórico/fechamento de show e relatório de gorjetas.
 - Notificações em tempo real (Supabase Realtime) no lugar do polling.

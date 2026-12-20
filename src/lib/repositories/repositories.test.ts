@@ -16,7 +16,9 @@ import {
   countSongs,
   createSong,
   deleteSong,
+  findSharedSongByToken,
   listSongsByUser,
+  setSongShareToken,
   updateSong,
 } from "./songs";
 import { createTip, listTipsByUser, tipsSummary, updateTipStatus } from "./tips";
@@ -140,6 +142,49 @@ describe("songs", () => {
 
     expect(deleteSong(db, owner.id, song.id)).toBe(true);
     expect(listSongsByUser(db, owner.id)).toHaveLength(0);
+  });
+
+  it("cria, encontra e revoga o link público de uma música", () => {
+    const owner = makeUser("dono@exemplo.com", "Dono", "dono");
+    const other = makeUser("outro@exemplo.com", "Outro", "outro");
+    const song = makeSong(owner.id, "Tempo Perdido");
+
+    expect(findSharedSongByToken(db, "AbCdEfGh_-123456")).toBeNull();
+    expect(song.shareToken).toBeNull();
+
+    const shared = setSongShareToken(db, owner.id, song.id, "AbCdEfGh_-123456");
+    expect(shared?.shareToken).toBe("AbCdEfGh_-123456");
+
+    const found = findSharedSongByToken(db, "AbCdEfGh_-123456");
+    expect(found?.song.id).toBe(song.id);
+    expect(found?.song.title).toBe("Tempo Perdido");
+    expect(found?.owner).toEqual({
+      stageName: "Dono",
+      slug: "dono",
+      city: "",
+    });
+
+    // Só o dono altera o link.
+    expect(
+      setSongShareToken(db, other.id, song.id, "OutroToken_-12345"),
+    ).toBeNull();
+    expect(findSharedSongByToken(db, "AbCdEfGh_-123456")?.song.id).toBe(song.id);
+
+    // Revogar remove o acesso público.
+    expect(setSongShareToken(db, owner.id, song.id, null)?.shareToken).toBeNull();
+    expect(findSharedSongByToken(db, "AbCdEfGh_-123456")).toBeNull();
+  });
+
+  it("impede tokens duplicados (índice único)", () => {
+    const owner = makeUser("dono@exemplo.com", "Dono", "dono");
+    const first = makeSong(owner.id, "Primeira");
+    const second = makeSong(owner.id, "Segunda");
+
+    setSongShareToken(db, owner.id, first.id, "TokenRepetido_12");
+    expect(() =>
+      setSongShareToken(db, owner.id, second.id, "TokenRepetido_12"),
+    ).toThrow();
+    expect(findSharedSongByToken(db, "TokenRepetido_12")?.song.id).toBe(first.id);
   });
 });
 

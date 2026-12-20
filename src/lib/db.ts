@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS songs (
   notes TEXT NOT NULL DEFAULT '',
   reference_url TEXT NOT NULL DEFAULT '',
   active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+  share_token TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -68,6 +69,23 @@ CREATE INDEX IF NOT EXISTS idx_tips_user ON tips(user_id, status, created_at);
 `;
 
 /**
+ * Migrações leves para bancos criados por versões anteriores do app.
+ * Mantém o banco local funcionando sem perder dados.
+ */
+function ensureMigrations(db: Db): void {
+  const columns = db
+    .prepare("PRAGMA table_info(songs)")
+    .all() as unknown as { name: string }[];
+  if (!columns.some((column) => column.name === "share_token")) {
+    db.exec("ALTER TABLE songs ADD COLUMN share_token TEXT");
+  }
+  // Índice único criado depois da coluna existir (NULLs não colidem no SQLite).
+  db.exec(
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_songs_share ON songs(share_token)",
+  );
+}
+
+/**
  * Abre (ou cria) um banco SQLite e garante o schema.
  * Use ":memory:" em testes.
  */
@@ -84,6 +102,7 @@ export function createDb(filename: string): Db {
     db.exec("PRAGMA journal_mode = WAL;");
   }
   db.exec(SCHEMA);
+  ensureMigrations(db);
   return db;
 }
 

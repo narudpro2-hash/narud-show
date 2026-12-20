@@ -10,8 +10,14 @@ export type Song = {
   notes: string;
   referenceUrl: string;
   active: boolean;
+  shareToken: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type SharedSong = {
+  song: Song;
+  owner: { stageName: string; slug: string; city: string };
 };
 
 export type SongInput = {
@@ -32,12 +38,13 @@ type SongRow = {
   notes: string;
   reference_url: string;
   active: number;
+  share_token: string | null;
   created_at: string;
   updated_at: string;
 };
 
 const COLUMNS =
-  "id, user_id, title, artist, category, notes, reference_url, active, created_at, updated_at";
+  "id, user_id, title, artist, category, notes, reference_url, active, share_token, created_at, updated_at";
 
 function mapSong(row: SongRow): Song {
   return {
@@ -49,6 +56,7 @@ function mapSong(row: SongRow): Song {
     notes: row.notes,
     referenceUrl: row.reference_url,
     active: row.active === 1,
+    shareToken: row.share_token,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -134,6 +142,55 @@ export function deleteSong(db: Db, userId: string, songId: string): boolean {
     .prepare("DELETE FROM songs WHERE id = ? AND user_id = ?")
     .run(songId, userId);
   return Number(result.changes) > 0;
+}
+
+/**
+ * Define (ou remove, com `null`) o token do link público da música.
+ * Só o dono da música pode alterar.
+ */
+export function setSongShareToken(
+  db: Db,
+  userId: string,
+  songId: string,
+  token: string | null,
+): Song | null {
+  const result = db
+    .prepare(
+      "UPDATE songs SET share_token = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+    )
+    .run(token, new Date().toISOString(), songId, userId);
+  if (Number(result.changes) === 0) return null;
+  return findSongByIdForUser(db, userId, songId);
+}
+
+/** Busca a música compartilhada publicamente por token, com dados do músico dono. */
+export function findSharedSongByToken(db: Db, token: string): SharedSong | null {
+  const row = db
+    .prepare(
+      `SELECT s.id, s.user_id, s.title, s.artist, s.category, s.notes, s.reference_url,
+              s.active, s.share_token, s.created_at, s.updated_at,
+              u.stage_name AS owner_stage_name, u.slug AS owner_slug, u.city AS owner_city
+       FROM songs s
+       JOIN users u ON u.id = s.user_id
+       WHERE s.share_token = ?`,
+    )
+    .get(token) as unknown as
+    | (SongRow & {
+        owner_stage_name: string;
+        owner_slug: string;
+        owner_city: string;
+      })
+    | undefined;
+
+  if (!row) return null;
+  return {
+    song: mapSong(row),
+    owner: {
+      stageName: row.owner_stage_name,
+      slug: row.owner_slug,
+      city: row.owner_city,
+    },
+  };
 }
 
 export function countSongs(
