@@ -51,6 +51,19 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Informe a senha").max(100, "Senha muito longa"),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .min(20, "Link de redefinição inválido")
+    .max(200, "Link de redefinição inválido"),
+  password: passwordSchema,
+});
+
 export const songSchema = z.object({
   title: z.string().trim().min(1, "Informe o título da música").max(100, "Título muito longo"),
   artist: z.string().trim().max(80, "Artista muito longo").default(""),
@@ -132,6 +145,8 @@ export const tipStatusSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type SongInput = z.infer<typeof songSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;
 export type PublicRequestInput = z.infer<typeof publicRequestSchema>;

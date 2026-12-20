@@ -104,9 +104,22 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </div>
 
             <div>
-              <label htmlFor="password" className="label">
-                Senha
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="password"
+                  className="text-xs font-semibold tracking-wider text-slate-400 uppercase"
+                >
+                  Senha
+                </label>
+                {!isRegister && (
+                  <Link
+                    href="/recuperar-senha"
+                    className="text-xs font-semibold text-brand-300 hover:underline"
+                  >
+                    Esqueci minha senha
+                  </Link>
+                )}
+              </div>
               <input
                 id="password"
                 name="password"

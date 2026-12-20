@@ -115,3 +115,15 @@ export function updateUserProfile(
   if (Number(result.changes) === 0) return null;
   return findUserById(db, userId);
 }
+
+/** Troca o hash da senha do usuário. Retorna false se o usuário não existir. */
+export function updateUserPassword(
+  db: Db,
+  userId: string,
+  passwordHash: string,
+): boolean {
+  const result = db
+    .prepare("UPDATE users SET password_hash = ? WHERE id = ?")
+    .run(passwordHash, userId);
+  return Number(result.changes) > 0;
+}

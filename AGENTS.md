@@ -47,6 +47,10 @@ O build precisa de `--webpack` neste ambiente (Turbopack falha com `Invalid syml
 - `src/components/panel/ShowHistory.tsx` + `src/app/painel/historico/page.tsx`: relatório por show encerrado e confirmação de gorjetas arquivadas (reusa `PATCH /api/tips/[id]`).
 - Painel ao vivo, contadores e gorjetas consideram apenas registros em aberto (`show_id IS NULL`); o público continua acompanhando pedidos antigos por `getPublicRequestStatuses`.
 - `src/lib/csv.ts`: `escapeCsvField`/`toCsv` (separador `;`), `centsToCsvAmount` (decimal com vírgula) e `withUtf8Bom`. A exportação fica em `src/app/api/show-sessions/export/route.ts` (`listArchivedTipsByUser` → CSV com `Content-Disposition: attachment`).
+- `src/lib/repositories/password-resets.ts`: tokens de redefinição (guarda apenas sha256; um token por usuário; valida expiração; remoção em uso único).
+- `src/lib/mailer.ts`: envio plugável via Resend (`RESEND_API_KEY`/`EMAIL_FROM`) e fallback de log. `NARUD_DEV_SHOW_RESET_LINK=true` expõe o link na resposta apenas em desenvolvimento.
+- `src/app/api/auth/forgot-password` e `.../reset-password`: resposta genérica (sem revelar e-mails cadastrados), rate limit, redefinição em transação que consome o token e encerra as sessões do usuário.
+- Páginas `/recuperar-senha` e `/redefinir-senha` com os formulários em `src/components/auth/`.
 - `src/lib/db.ts`: `createDb(filename)` (use `":memory:"` em testes), `getDb()` singleton com WAL em `data/narud.db`. Ignorado no git.
 - `src/lib/repositories/*`: todo SQL fica aqui (`users`, `sessions`, `songs`, `requests`, `tips`). Toda operação de escrita do músico recebe `userId` e filtra por ele.
 - `src/lib/pix.ts`: TLV + CRC16-CCITT; `buildPixPayload` monta BR Code estático (sem valor) ou dinâmico (com valor, txid). Chave Pix validada pelo próprio builder.

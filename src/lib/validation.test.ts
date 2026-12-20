@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  forgotPasswordSchema,
   loginSchema,
   profileSchema,
   publicRequestSchema,
   registerSchema,
   requestStatusSchema,
+  resetPasswordSchema,
   songSchema,
   tipSchema,
 } from "./validation";
@@ -47,6 +49,30 @@ describe("registerSchema / loginSchema", () => {
   it("login exige senha preenchida", () => {
     expect(
       loginSchema.safeParse({ email: "a@b.com", password: "" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("forgotPasswordSchema / resetPasswordSchema", () => {
+  it("normaliza o e-mail do pedido de recuperação", () => {
+    const parsed = forgotPasswordSchema.parse({ email: "  Artista@Exemplo.COM " });
+    expect(parsed.email).toBe("artista@exemplo.com");
+    expect(forgotPasswordSchema.safeParse({ email: "nao-e-email" }).success).toBe(
+      false,
+    );
+  });
+
+  it("exige token plausível e senha forte na redefinição", () => {
+    const token = "a".repeat(43);
+    expect(
+      resetPasswordSchema.safeParse({ token, password: "nova-senha-123" }).success,
+    ).toBe(true);
+    expect(
+      resetPasswordSchema.safeParse({ token: "curto", password: "nova-senha-123" })
+        .success,
+    ).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({ token, password: "1234567" }).success,
     ).toBe(false);
   });
 });

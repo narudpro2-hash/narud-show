@@ -31,3 +31,8 @@ export function findUserBySessionToken(
 export function deleteSession(db: Db, tokenHash: string): void {
   db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(tokenHash);
 }
+
+/** Encerra todas as sessões do usuário (ex.: depois de redefinir a senha). */
+export function deleteSessionsByUser(db: Db, userId: string): void {
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+}

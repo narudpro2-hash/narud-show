@@ -8,7 +8,7 @@ Parte do ecossistema **ND System**.
 
 ## O que já está no MVP
 
-- **Conta do músico**: cadastro, login, sessão via cookie httpOnly (30 dias) e perfil do show (nome artístico, slug, bio, cidade, chave Pix).
+- **Conta do músico**: cadastro, login, sessão via cookie httpOnly (30 dias), recuperação de senha por link com token de uso único (1 hora, invalida sessões antigas) e perfil do show (nome artístico, slug, bio, cidade, chave Pix).
 - **Repertório**: CRUD de músicas com categoria, letra/cifra/observações, link de referência e ativar/ocultar no show.
 - **Página pública do show** (`/show/[slug]`): repertório ativo com busca e filtro por categoria, pedido de música do repertório ou sugestão livre, acompanhamento dos próprios pedidos no navegador (polling de status).
 - **Gorjetas via Pix**: gera BR Code (Copia e Cola) e QR Code direto para a chave Pix do músico, com valor definido ou livre. O dinheiro vai para a conta do músico; o app só registra e o músico confirma o recebimento.
@@ -60,8 +60,11 @@ Copie `.env.example` para `.env.local` se quiser personalizar:
 | --- | --- | --- |
 | `NEXT_PUBLIC_APP_URL` | URL pública usada no link e QR Code do show | host da requisição |
 | `NARUD_DB_PATH` | Caminho do arquivo SQLite | `data/narud.db` |
+| `RESEND_API_KEY` | Chave da API do Resend para enviar e-mails | sem envio (link no log) |
+| `EMAIL_FROM` | Remetente dos e-mails | `NaruD Show <onboarding@resend.dev>` |
+| `NARUD_DEV_SHOW_RESET_LINK` | `true` devolve o link de redefinição na resposta (só desenvolvimento) | `false` |
 
-Nunca commite `.env.local` nem chaves Pix reais de terceiros.
+Nunca commite `.env.local` nem chaves Pix reais de terceiros. Sem provedor de e-mail configurado, o link de redefinição de senha aparece no log do servidor; para testar pela tela, rode com `NARUD_DEV_SHOW_RESET_LINK=true`.
 
 ## Comandos
 
@@ -132,5 +135,5 @@ pnpm test
 ## Próximos passos sugeridos
 
 - Conectar Supabase/Postgres com credenciais em `.env.local` (migrar repositórios de SQLite).
-- Recuperação de senha e verificação de e-mail.
+- Verificação de e-mail no cadastro.
 - Notificações em tempo real (Supabase Realtime) no lugar do polling.

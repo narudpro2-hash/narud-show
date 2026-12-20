@@ -10,8 +10,14 @@ import {
 import {
   createSession,
   deleteSession,
+  deleteSessionsByUser,
   findUserBySessionToken,
 } from "./sessions";
+import {
+  createPasswordReset,
+  deletePasswordReset,
+  findPasswordReset,
+} from "./password-resets";
 import {
   closeShowSession,
   listArchivedTipsByUser,
@@ -30,8 +36,10 @@ import { createTip, listTipsByUser, tipsSummary, updateTipStatus } from "./tips"
 import {
   createUser,
   findUserByEmail,
+  findUserById,
   findUserBySlug,
   isSlugTaken,
+  updateUserPassword,
   updateUserProfile,
 } from "./users";
 
@@ -409,5 +417,58 @@ describe("sessions", () => {
 
     deleteSession(db, "token-1");
     expect(findUserBySessionToken(db, "token-1")).toBeNull();
+  });
+
+  it("encerra todas as sessões do usuário após troca de senha", () => {
+    const user = makeUser();
+    const future = new Date(Date.now() + 60_000).toISOString();
+    createSession(db, { tokenHash: "t1", userId: user.id, expiresAt: future });
+    createSession(db, { tokenHash: "t2", userId: user.id, expiresAt: future });
+
+    expect(updateUserPassword(db, user.id, "novo-hash")).toBe(true);
+    expect(findUserById(db, user.id)?.passwordHash).toBe("novo-hash");
+    expect(updateUserPassword(db, "id-inexistente", "x")).toBe(false);
+
+    deleteSessionsByUser(db, user.id);
+    expect(findUserBySessionToken(db, "t1")).toBeNull();
+    expect(findUserBySessionToken(db, "t2")).toBeNull();
+  });
+});
+
+describe("password resets", () => {
+  it("cria, valida, expira e invalida tokens", () => {
+    const user = makeUser();
+    const future = new Date(Date.now() + 60_000).toISOString();
+
+    createPasswordReset(db, {
+      tokenHash: "hash-1",
+      userId: user.id,
+      expiresAt: future,
+    });
+    expect(findPasswordReset(db, "hash-1")?.userId).toBe(user.id);
+    expect(findPasswordReset(db, "hash-2")).toBeNull();
+
+    // Expirado deixa de ser válido.
+    expect(
+      findPasswordReset(
+        db,
+        "hash-1",
+        new Date(Date.now() + 120_000).toISOString(),
+      ),
+    ).toBeNull();
+
+    // Um novo token invalida o anterior.
+    createPasswordReset(db, {
+      tokenHash: "hash-2",
+      userId: user.id,
+      expiresAt: future,
+    });
+    expect(findPasswordReset(db, "hash-1")).toBeNull();
+    expect(findPasswordReset(db, "hash-2")?.userId).toBe(user.id);
+
+    // Uso único.
+    expect(deletePasswordReset(db, "hash-2")).toBe(true);
+    expect(deletePasswordReset(db, "hash-2")).toBe(false);
+    expect(findPasswordReset(db, "hash-2")).toBeNull();
   });
 });
