@@ -17,6 +17,18 @@ export type ShowSessionReport = ShowSession & {
   pendingTips: Tip[];
 };
 
+export type ArchivedTip = {
+  id: string;
+  amountCents: number;
+  guestName: string;
+  message: string;
+  status: TipStatus;
+  createdAt: string;
+  receivedAt: string | null;
+  showId: string;
+  showEndedAt: string;
+};
+
 const OPEN_REQUEST_STATUSES = "('pendente', 'na_fila', 'tocando')";
 
 /**
@@ -188,4 +200,42 @@ export function listShowSessionReports(
       pendingTips: pendingMap.get(session.id) ?? [],
     };
   });
+}
+
+type ArchivedTipRow = {
+  id: string;
+  amount_cents: number;
+  guest_name: string;
+  message: string;
+  status: TipStatus;
+  created_at: string;
+  received_at: string | null;
+  show_id: string;
+  show_ended_at: string;
+};
+
+/** Gorjetas de shows encerrados, da sessão mais recente para a mais antiga. */
+export function listArchivedTipsByUser(db: Db, userId: string): ArchivedTip[] {
+  const rows = db
+    .prepare(
+      `SELECT t.id, t.amount_cents, t.guest_name, t.message, t.status,
+              t.created_at, t.received_at, t.show_id, s.ended_at AS show_ended_at
+       FROM tips t
+       JOIN show_sessions s ON s.id = t.show_id
+       WHERE t.user_id = ?
+       ORDER BY s.ended_at DESC, t.created_at ASC`,
+    )
+    .all(userId) as unknown as ArchivedTipRow[];
+
+  return rows.map((row) => ({
+    id: row.id,
+    amountCents: Number(row.amount_cents),
+    guestName: row.guest_name,
+    message: row.message,
+    status: row.status,
+    createdAt: row.created_at,
+    receivedAt: row.received_at,
+    showId: row.show_id,
+    showEndedAt: row.show_ended_at,
+  }));
 }

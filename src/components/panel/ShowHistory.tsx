@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CheckIcon, ClockIcon, RadioIcon, WalletIcon } from "@/components/icons";
+import { CheckIcon, ClockIcon, DownloadIcon, RadioIcon, WalletIcon } from "@/components/icons";
 import { apiRequest } from "@/lib/api-client";
 import { formatBRL, formatDateTime } from "@/lib/format";
 import type { ShowSessionReport } from "@/lib/repositories/show-sessions";
@@ -107,6 +107,16 @@ export function ShowHistory({ reports }: { reports: ShowSessionReport[] }) {
           {error}
         </p>
       )}
+
+      <div className="flex justify-end">
+        <a
+          href="/api/show-sessions/export"
+          download
+          className="btn btn-secondary btn-sm"
+        >
+          <DownloadIcon className="h-4 w-4" /> Exportar gorjetas (CSV)
+        </a>
+      </div>
 
       <ul className="space-y-3">
         {reports.map((report) => (

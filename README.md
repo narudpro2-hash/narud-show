@@ -15,7 +15,7 @@ Parte do ecossistema **ND System**.
 - **Painel ao vivo** (`/painel/ao-vivo`): pedidos e gorjetas atualizados a cada 5s, com aceitar/colocar na fila, tocar, concluir, recusar e confirmar gorjeta recebida.
 - **Ferramentas de palco** (`/painel/ferramentas`): teleprompter com letra/cifra das músicas do repertório (rolagem automática com velocidade e tamanho ajustáveis) e afinador cromático que usa o microfone do navegador (algoritmo YIN; nada é gravado ou enviado).
 - **Biblioteca musical** (`/painel/biblioteca`): letras/cifras e referências do repertório com busca no conteúdo, filtro por categoria e **links compartilhados** por música (`/b/[token]`, somente leitura, revogáveis) para enviar à banda.
-- **Histórico de shows** (`/painel/historico`): o botão “Encerrar show” no painel ao vivo arquiva a noite numa sessão, zera o painel e gera o relatório (pedidos, pedidos sem resposta, gorjetas recebidas/informadas). Gorjetas ainda não confirmadas ficam no histórico para confirmação.
+- **Histórico de shows** (`/painel/historico`): o botão “Encerrar show” no painel ao vivo arquiva a noite numa sessão, zera o painel e gera o relatório (pedidos, pedidos sem resposta, gorjetas recebidas/informadas). Gorjetas ainda não confirmadas ficam no histórico para confirmação, e o relatório pode ser **exportado em CSV** (`/api/show-sessions/export`, pronto para Excel pt-BR).
 - **QR Code do show** no painel para imprimir ou mostrar no palco.
 - **PWA**: manifest, ícones e service worker básico (instalável; cache simples de assets).
 
@@ -109,6 +109,7 @@ Os testes cobrem:
 - `pix.test.ts`: TLV, CRC16-CCITT e montagem do BR Code (inclui vetor oficial)
 - `pitch.test.ts`: detecção de tom (YIN) com senoides sintéticas e conversão frequência → nota/cents
 - `share.test.ts`: formato e unicidade dos tokens de link público
+- `csv.test.ts`: escape de campos, separador e BOM UTF-8 da exportação
 - `slug.test.ts`: normalização e unicidade de slugs
 - `auth-core.test.ts`: hash/verificação de senha e tokens de sessão
 - `validation.test.ts`: schemas zod
@@ -132,5 +133,4 @@ pnpm test
 
 - Conectar Supabase/Postgres com credenciais em `.env.local` (migrar repositórios de SQLite).
 - Recuperação de senha e verificação de e-mail.
-- Exportação (CSV/PDF) do relatório de gorjetas por show.
 - Notificações em tempo real (Supabase Realtime) no lugar do polling.

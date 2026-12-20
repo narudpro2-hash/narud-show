@@ -46,6 +46,7 @@ O build precisa de `--webpack` neste ambiente (Turbopack falha com `Invalid syml
 - `src/app/api/show-sessions/route.ts`: `POST` encerra o show atual (401 sem sessão, 422 sem atividade).
 - `src/components/panel/ShowHistory.tsx` + `src/app/painel/historico/page.tsx`: relatório por show encerrado e confirmação de gorjetas arquivadas (reusa `PATCH /api/tips/[id]`).
 - Painel ao vivo, contadores e gorjetas consideram apenas registros em aberto (`show_id IS NULL`); o público continua acompanhando pedidos antigos por `getPublicRequestStatuses`.
+- `src/lib/csv.ts`: `escapeCsvField`/`toCsv` (separador `;`), `centsToCsvAmount` (decimal com vírgula) e `withUtf8Bom`. A exportação fica em `src/app/api/show-sessions/export/route.ts` (`listArchivedTipsByUser` → CSV com `Content-Disposition: attachment`).
 - `src/lib/db.ts`: `createDb(filename)` (use `":memory:"` em testes), `getDb()` singleton com WAL em `data/narud.db`. Ignorado no git.
 - `src/lib/repositories/*`: todo SQL fica aqui (`users`, `sessions`, `songs`, `requests`, `tips`). Toda operação de escrita do músico recebe `userId` e filtra por ele.
 - `src/lib/pix.ts`: TLV + CRC16-CCITT; `buildPixPayload` monta BR Code estático (sem valor) ou dinâmico (com valor, txid). Chave Pix validada pelo próprio builder.

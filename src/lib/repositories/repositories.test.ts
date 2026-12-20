@@ -14,6 +14,7 @@ import {
 } from "./sessions";
 import {
   closeShowSession,
+  listArchivedTipsByUser,
   listShowSessionReports,
 } from "./show-sessions";
 import {
@@ -361,6 +362,34 @@ describe("show sessions", () => {
     const reports = listShowSessionReports(db, user.id);
     expect(reports[0]!.tips.receivedCents).toBe(1200);
     expect(reports[0]!.pendingTips).toHaveLength(0);
+  });
+
+  it("lista gorjetas arquivadas para exportação, isoladas por usuário", () => {
+    const user = makeUser();
+    const other = makeUser("outro@exemplo.com", "Outro", "outro");
+    createTip(db, { userId: user.id, amountCents: 1000, guestName: "Ana" });
+    createTip(db, { userId: user.id, amountCents: 2500, message: "Top!" });
+    createTip(db, { userId: other.id, amountCents: 500 });
+
+    const session = closeShowSession(db, user.id)!;
+    closeShowSession(db, other.id);
+
+    const archived = listArchivedTipsByUser(db, user.id);
+    expect(archived).toHaveLength(2);
+    expect(archived.map((tip) => tip.amountCents).sort((a, b) => a - b)).toEqual([
+      1000, 2500,
+    ]);
+    expect(archived.every((tip) => tip.showId === session.id)).toBe(true);
+    expect(archived.every((tip) => tip.showEndedAt === session.endedAt)).toBe(
+      true,
+    );
+    expect(archived.find((tip) => tip.amountCents === 1000)?.guestName).toBe(
+      "Ana",
+    );
+
+    const otherArchived = listArchivedTipsByUser(db, other.id);
+    expect(otherArchived).toHaveLength(1);
+    expect(otherArchived[0]!.amountCents).toBe(500);
   });
 });
 
