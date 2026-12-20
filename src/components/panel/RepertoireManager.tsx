@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
@@ -7,6 +8,7 @@ import {
   PencilIcon,
   PlusIcon,
   SearchIcon,
+  ScrollIcon,
   TrashIcon,
   XIcon,
 } from "@/components/icons";
@@ -418,6 +420,14 @@ export function RepertoireManager({ initialSongs }: { initialSongs: Song[] }) {
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                  <Link
+                    href={`/painel/ferramentas?musica=${encodeURIComponent(song.id)}`}
+                    className="btn btn-ghost btn-sm"
+                    aria-label={`Abrir ${song.title} no teleprompter`}
+                  >
+                    <ScrollIcon className="h-4 w-4" />
+                    <span className="hidden sm:inline">Teleprompter</span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => openEdit(song)}
