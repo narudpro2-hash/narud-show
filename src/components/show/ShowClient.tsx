@@ -605,15 +605,23 @@ export function ShowClient({
                             </details>
                           )}
                           {song.referenceUrl && (
-                            <a
-                              href={song.referenceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer nofollow"
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-300 hover:underline"
-                            >
-                              <ExternalLinkIcon className="h-3.5 w-3.5" /> Ouvir
-                              referência
-                            </a>
+                            <span className="flex flex-wrap items-center gap-2">
+                              <a
+                                href={song.referenceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer nofollow"
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-300 hover:underline"
+                              >
+                                <ExternalLinkIcon className="h-3.5 w-3.5" /> Ouvir
+                                referência
+                              </a>
+                              <CopyButton
+                                text={song.referenceUrl}
+                                label="Copiar"
+                                ariaLabel="Copiar link de referência"
+                                className="btn btn-ghost btn-sm"
+                              />
+                            </span>
                           )}
                         </div>
                       )}

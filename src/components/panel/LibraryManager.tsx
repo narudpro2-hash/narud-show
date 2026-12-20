@@ -233,14 +233,22 @@ export function LibraryManager({
                 )}
 
                 {song.referenceUrl && (
-                  <a
-                    href={song.referenceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-brand-300 hover:underline"
-                  >
-                    <ExternalLinkIcon className="h-3.5 w-3.5" /> Link de referência
-                  </a>
+                  <span className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <a
+                      href={song.referenceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-300 hover:underline"
+                    >
+                      <ExternalLinkIcon className="h-3.5 w-3.5" /> Link de referência
+                    </a>
+                    <CopyButton
+                      text={song.referenceUrl}
+                      label="Copiar"
+                      ariaLabel={`Copiar link de referência de ${song.title}`}
+                      className="btn btn-ghost btn-sm"
+                    />
+                  </span>
                 )}
 
                 <div className="mt-3 border-t border-white/5 pt-3">

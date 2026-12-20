@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CopyButton } from "@/components/CopyButton";
 import { ExternalLinkIcon, MapPinIcon, MusicIcon } from "@/components/icons";
 import { getDb } from "@/lib/db";
 import { initials } from "@/lib/format";
@@ -76,14 +77,21 @@ export default async function SharedSongPage({ params }: PageProps) {
           )}
 
           {song.referenceUrl && (
-            <a
-              href={song.referenceUrl}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="btn btn-secondary btn-sm mt-6"
-            >
-              <ExternalLinkIcon className="h-4 w-4" /> Ouvir referência
-            </a>
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <a
+                href={song.referenceUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="btn btn-secondary btn-sm"
+              >
+                <ExternalLinkIcon className="h-4 w-4" /> Ouvir referência
+              </a>
+              <CopyButton
+                text={song.referenceUrl}
+                label="Copiar link"
+                ariaLabel="Copiar link de referência"
+              />
+            </div>
           )}
         </div>
 

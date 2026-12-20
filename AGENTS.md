@@ -72,6 +72,7 @@ O build precisa de `--webpack` neste ambiente (Turbopack falha com `Invalid syml
 - Server components buscam dados via repositórios; mutações no cliente usam `apiRequest` (`src/lib/api-client.ts`) e `router.refresh()`.
 - UI escura “palco à noite”: classes utilitárias em `src/app/globals.css` (`card`, `btn`, `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `input`, `label`, `badge`, `chip-button`, `bg-stage-glow`). Reutilize essas classes em vez de estilos inline.
 - Ícones em `src/components/icons.tsx` (SVG). Não adicionar biblioteca de ícones sem necessidade.
+- Sempre que exibir um link para o usuário (referência, link público, Pix etc.), coloque um `CopyButton` ao lado para copiar com um toque.
 - Client components precisam de `"use client"`; evite `setState` síncrono dentro de `useEffect` (regra do ESLint `react-hooks/set-state-in-effect`).
 - Testes Vitest em `src/**/*.test.ts`; sempre `createDb(":memory:")`, nunca o banco real.
 - Não commitar/pushar sem confirmação explícita; nunca commitar segredos (`.env.local` está no `.gitignore`).
