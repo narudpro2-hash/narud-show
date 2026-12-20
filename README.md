@@ -10,7 +10,7 @@ Parte do ecossistema **ND System**.
 
 - **Conta do músico**: cadastro, login, sessão via cookie httpOnly (30 dias), recuperação de senha por link com token de uso único (1 hora, invalida sessões antigas) e perfil do show (nome artístico, slug, bio, cidade, chave Pix).
 - **Repertório**: CRUD de músicas com categoria, letra/cifra/observações, link de referência e ativar/ocultar no show.
-- **Página pública do show** (`/show/[slug]`): repertório ativo com busca e filtro por categoria, pedido de música do repertório ou sugestão livre, acompanhamento dos próprios pedidos no navegador (polling de status).
+- **Página pública do show** (`/show/[slug]`): repertório ativo com busca e filtro por categoria, pedido de música do repertório ou sugestão livre, fila do palco (tocando agora + próximas, atualizada sozinha) e acompanhamento dos próprios pedidos no navegador (polling de status).
 - **Gorjetas via Pix**: gera BR Code (Copia e Cola) e QR Code direto para a chave Pix do músico, com valor definido ou livre. O dinheiro vai para a conta do músico; o app só registra e o músico confirma o recebimento.
 - **Painel ao vivo** (`/painel/ao-vivo`): pedidos e gorjetas atualizados a cada 5s, com aceitar/colocar na fila, tocar, concluir, recusar e confirmar gorjeta recebida.
 - **Ferramentas de palco** (`/painel/ferramentas`): teleprompter com letra/cifra das músicas do repertório (rolagem automática com velocidade e tamanho ajustáveis) e afinador cromático que usa o microfone do navegador (algoritmo YIN; nada é gravado ou enviado).

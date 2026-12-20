@@ -34,7 +34,8 @@ O build precisa de `--webpack` neste ambiente (Turbopack falha com `Invalid syml
 - `src/app/api/*`: rotas REST. Autenticadas usam `getCurrentUser()` + `getDb()`; públicas de escrita usam `checkSameOrigin` + `rateLimit`.
 - `src/app/painel/*`: server components que redirecionam para `/entrar` sem sessão; layouts/páginas usam `getCurrentUser`.
 - `src/app/show/[slug]/page.tsx`: server component `force-dynamic` com `generateMetadata`; renderiza `ShowClient`.
-- `src/components/show/ShowClient.tsx`: busca/filtro, modal de pedido, acompanhamento de pedidos via `localStorage` + polling em `/api/shows/[slug]/requests`, e geração de gorjeta Pix em `/api/shows/[slug]/tips`.
+- `src/app/api/shows/[slug]/queue/route.ts`: fila pública do show (`getPublicShowQueue`) — só título/artista de quem está tocando e das próximas, nunca dados do solicitante.
+- `src/components/show/ShowClient.tsx`: busca/filtro, modal de pedido, fila do palco com polling de 10s, acompanhamento de pedidos via `localStorage` + polling em `/api/shows/[slug]/requests`, e geração de gorjeta Pix em `/api/shows/[slug]/tips`.
 - `src/components/panel/*`: `LivePanel` (polling de `/api/live` a cada 5s), `RepertoireManager`, `ProfileForm`, `PanelNav`.
 - `src/components/panel/StageTools.tsx`: abas de palco; `Teleprompter` (rolagem via `requestAnimationFrame`, letras/cifras de `songs.notes`) e `Tuner` (microfone do navegador + `detectPitch`).
 - `src/lib/pitch.ts`: `detectPitch` (YIN: diferença, média cumulativa normalizada, limiar 0,15, interpolação parabólica) e `frequencyToNote` (A4 = 440 Hz, cents). Puro e testável em Node; o áudio só existe no cliente.

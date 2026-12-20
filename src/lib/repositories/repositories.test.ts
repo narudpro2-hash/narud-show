@@ -4,6 +4,7 @@ import {
   countPendingRequests,
   createRequest,
   getPublicRequestStatuses,
+  getPublicShowQueue,
   listRequestsByUser,
   updateRequestStatus,
 } from "./requests";
@@ -250,6 +251,52 @@ describe("requests", () => {
       id: mine.id,
       songTitle: "Minha",
       status: "tocando",
+    });
+  });
+
+  it("monta a fila pública do palco sem dados pessoais", () => {
+    const user = makeUser();
+    const other = makeUser("outro@exemplo.com", "Outro", "outro");
+
+    const first = createRequest(db, {
+      userId: user.id,
+      songTitle: "Primeira",
+      songArtist: "Artista A",
+      guestName: "Ana",
+      message: "mensagem-secreta",
+    });
+    const second = createRequest(db, { userId: user.id, songTitle: "Segunda" });
+    const third = createRequest(db, { userId: user.id, songTitle: "Terceira" });
+    createRequest(db, { userId: other.id, songTitle: "De outro" });
+
+    updateRequestStatus(db, user.id, first.id, "tocando");
+    updateRequestStatus(db, user.id, second.id, "na_fila");
+    updateRequestStatus(db, user.id, third.id, "na_fila");
+
+    const queue = getPublicShowQueue(db, user.id);
+    expect(queue.playing).toEqual({
+      songTitle: "Primeira",
+      songArtist: "Artista A",
+    });
+    expect(queue.queue).toHaveLength(2);
+    expect(queue.queue.map((item) => item.songTitle).sort()).toEqual([
+      "Segunda",
+      "Terceira",
+    ]);
+    expect(queue.queue.every((item) => item.songArtist === "")).toBe(true);
+
+    const serialized = JSON.stringify(queue);
+    expect(serialized).not.toContain("Ana");
+    expect(serialized).not.toContain("mensagem-secreta");
+
+    // Limite aplicado à fila.
+    expect(getPublicShowQueue(db, user.id, 1).queue).toHaveLength(1);
+
+    // Depois de encerrar o show, a fila pública fica vazia.
+    closeShowSession(db, user.id);
+    expect(getPublicShowQueue(db, user.id)).toEqual({
+      playing: null,
+      queue: [],
     });
   });
 });

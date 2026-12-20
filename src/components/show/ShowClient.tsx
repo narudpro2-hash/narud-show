@@ -56,9 +56,15 @@ type TipResult = {
   qrDataUrl: string | null;
 };
 
+type StageQueue = {
+  playing: { songTitle: string; songArtist: string } | null;
+  queue: { songTitle: string; songArtist: string }[];
+};
+
 const PRESETS = [500, 1000, 2000, 5000] as const;
 const MAX_TRACKED = 10;
 const STATUS_POLL_MS = 8000;
+const STAGE_POLL_MS = 10000;
 
 function storageKey(slug: string) {
   return `narud:show:${slug}:requests`;
@@ -125,6 +131,7 @@ export function ShowClient({
 
   const [tracked, setTracked] = useState<TrackedRequest[]>([]);
   const [trackedLoaded, setTrackedLoaded] = useState(false);
+  const [stage, setStage] = useState<StageQueue | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<number | undefined>(undefined);
 
@@ -192,6 +199,29 @@ export function ShowClient({
   useEffect(() => {
     return () => window.clearTimeout(noticeTimer.current);
   }, []);
+
+  // Fila pública do palco (tocando agora + próximas), atualizada sozinha.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function refreshStage() {
+      const result = await apiRequest<StageQueue>(
+        `/api/shows/${musician.slug}/queue`,
+      );
+      if (cancelled || !result.ok) return;
+      setStage(result.data);
+    }
+
+    void refreshStage();
+    const interval = window.setInterval(() => {
+      void refreshStage();
+    }, STAGE_POLL_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [musician.slug]);
 
   const handleCloseTarget = useCallback(() => setTarget(null), []);
 
@@ -330,6 +360,67 @@ export function ShowClient({
           >
             {notice}
           </p>
+        )}
+
+        {stage && (stage.playing || stage.queue.length > 0) && (
+          <section
+            aria-labelledby="palco-heading"
+            aria-live="polite"
+            className="card p-5 sm:p-6"
+          >
+            <h2
+              id="palco-heading"
+              className="flex items-center gap-2 text-base font-bold text-white"
+            >
+              <span className="live-dot" /> No palco
+            </h2>
+
+            {stage.playing && (
+              <div className="mt-3 rounded-2xl border border-mint-400/25 bg-mint-400/[0.07] px-4 py-3">
+                <p className="text-xs font-semibold tracking-wider text-mint-400 uppercase">
+                  Tocando agora
+                </p>
+                <p className="mt-1 text-base font-bold break-words text-white">
+                  {stage.playing.songTitle}
+                </p>
+                {stage.playing.songArtist && (
+                  <p className="text-sm text-slate-400">
+                    {stage.playing.songArtist}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {stage.queue.length > 0 && (
+              <div className="mt-3">
+                <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                  Próximas da fila
+                </p>
+                <ol className="mt-2 space-y-2">
+                  {stage.queue.map((item, index) => (
+                    <li
+                      key={`${index}-${item.songTitle}`}
+                      className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-2.5"
+                    >
+                      <span className="text-xs font-bold text-brand-300">
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-white">
+                          {item.songTitle}
+                        </span>
+                        {item.songArtist && (
+                          <span className="block truncate text-xs text-slate-400">
+                            {item.songArtist}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </section>
         )}
 
         {tracked.length > 0 && (

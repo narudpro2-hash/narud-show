@@ -136,8 +136,7 @@ export function countPendingRequests(db: Db, userId: string): number {
   return Number(row.total);
 }
 
-/** Acompanhamento pelo público: devolve apenas dados mínimos dos pedidos informados. */
-export function getPublicRequestStatuses(
+/** Acompanhamento pelo público: devolve apenas dados mínimos dos pedidos informados. */export function getPublicRequestStatuses(
   db: Db,
   userId: string,
   ids: string[],
@@ -162,4 +161,48 @@ export function getPublicRequestStatuses(
     status: row.status,
     createdAt: row.created_at,
   }));
+}
+
+export type PublicQueueItem = { songTitle: string; songArtist: string };
+
+export type PublicQueue = {
+  playing: PublicQueueItem | null;
+  queue: PublicQueueItem[];
+};
+
+/**
+ * Fila pública do show em andamento: música tocando agora e as próximas.
+ * Expõe apenas título/artista (nunca nome do solicitante ou mensagem).
+ */
+export function getPublicShowQueue(
+  db: Db,
+  userId: string,
+  limit = 5,
+): PublicQueue {
+  const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 10);
+  const rows = db
+    .prepare(
+      `SELECT song_title, song_artist, status FROM requests
+       WHERE user_id = ? AND show_id IS NULL AND status IN ('tocando', 'na_fila')
+       ORDER BY CASE status WHEN 'tocando' THEN 0 ELSE 1 END, updated_at ASC`,
+    )
+    .all(userId) as unknown as Array<{
+    song_title: string;
+    song_artist: string;
+    status: RequestStatus;
+  }>;
+
+  const toItem = (row: { song_title: string; song_artist: string }) => ({
+    songTitle: row.song_title,
+    songArtist: row.song_artist,
+  });
+
+  const playingRow = rows.find((row) => row.status === "tocando");
+  return {
+    playing: playingRow ? toItem(playingRow) : null,
+    queue: rows
+      .filter((row) => row.status === "na_fila")
+      .slice(0, safeLimit)
+      .map(toItem),
+  };
 }
