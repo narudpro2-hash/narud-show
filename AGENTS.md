@@ -19,6 +19,8 @@ pnpm typecheck    # tsc --noEmit
 pnpm test         # vitest run
 pnpm seed         # dados demo (demo@narud.show / demo1234, slug banda-horizonte)
 node scripts/generate-icons.mjs   # regenerar ícones PNG 192/512
+
+docker compose up -d --build     # produção (ver DEPLOY.md)
 ```
 
 Neste ambiente o `npm` está quebrado; use o pnpm do corepack:
@@ -28,6 +30,8 @@ node /root/.cache/node/corepack/pnpm/9.15.9/bin/pnpm.cjs <comando>
 ```
 
 O build precisa de `--webpack` neste ambiente (Turbopack falha com `Invalid symlink` local).
+
+O `next.config.ts` usa `output: "standalone"` para o container: o artefato de execução é `.next/standalone/server.js` (com `.next/static` e `public` copiados ao lado). `Dockerfile`, `docker-compose.yml` e `DEPLOY.md` descrevem a publicação em VPS/Docker com SQLite persistido em `./data`.
 
 ## Arquitetura
 

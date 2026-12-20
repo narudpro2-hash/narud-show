@@ -37,7 +37,6 @@ Parte do ecossistema **ND System**.
 - `pnpm` 9+ (neste ambiente: `node /root/.cache/node/corepack/pnpm/9.15.9/bin/pnpm.cjs <comando>`)
 
 ## Como rodar
-
 ```bash
 pnpm install
 pnpm seed          # cria o show demo e 10 músicas em data/narud.db
@@ -79,6 +78,16 @@ Nunca commite `.env.local` nem chaves Pix reais de terceiros. Sem provedor de e-
 | `pnpm seed` | Popula o banco local com o show demo (idempotente) |
 
 > O build usa `--webpack` porque o Turbopack falhou neste ambiente com `Invalid symlink` (erro do ambiente de arquivos). Em outra máquina, `next build` padrão deve funcionar.
+
+## Publicação
+
+O projeto está pronto para rodar em qualquer servidor com Docker (VPS, PC, Render, Fly.io). Passo a passo em [DEPLOY.md](./DEPLOY.md).
+
+```bash
+docker compose up -d --build
+```
+
+> A Vercel não é indicada para este setup: o SQLite em arquivo não persiste em funções serverless (seria preciso migrar para Postgres/Supabase).
 
 ## Estrutura
 

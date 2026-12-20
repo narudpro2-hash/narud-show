@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Gera um servidor autônomo para rodar em container/VPS (ver Dockerfile).
+  output: "standalone",
   poweredByHeader: false,
   async headers() {
     return [

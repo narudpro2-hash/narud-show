@@ -1,0 +1,17 @@
+services:
+  narud-show:
+    build: .
+    image: narud-show
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # URL pública (domínio real em produção; usada nos QR Codes e e-mails).
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NARUD_DB_PATH: /app/data/narud.db
+      # Envio de e-mail (opcional): sem a chave o link de redefinição vai para o log.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    volumes:
+      # Banco SQLite persistente fora do container.
+      - ./data:/app/data
