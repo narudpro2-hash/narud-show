@@ -1,0 +1,32 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dependências e builds
+node_modules/
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Banco local (SQLite)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Logs e temporários
+*.log
+.DS_Store
+.tmp/
+tmp/
+
+# Editores
+.idea/
+.vscode/*
+!.vscode/extensions.json
