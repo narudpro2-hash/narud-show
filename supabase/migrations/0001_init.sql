@@ -44,10 +44,20 @@ CREATE TABLE IF NOT EXISTS public.songs (
 );
 CREATE INDEX IF NOT EXISTS idx_songs_user ON public.songs (user_id, active);
 
+CREATE TABLE IF NOT EXISTS public.show_sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  started_at TIMESTAMPTZ NOT NULL,
+  ended_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_show_sessions_user
+  ON public.show_sessions (user_id, ended_at DESC);
+
 CREATE TABLE IF NOT EXISTS public.requests (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   song_id TEXT REFERENCES public.songs(id) ON DELETE SET NULL,
+  show_id TEXT REFERENCES public.show_sessions(id) ON DELETE SET NULL,
   song_title TEXT NOT NULL,
   song_artist TEXT NOT NULL DEFAULT '',
   guest_name TEXT NOT NULL DEFAULT '',
@@ -63,6 +73,7 @@ CREATE INDEX IF NOT EXISTS idx_requests_user
 CREATE TABLE IF NOT EXISTS public.tips (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+  show_id TEXT REFERENCES public.show_sessions(id) ON DELETE SET NULL,
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   guest_name TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL DEFAULT '',
@@ -80,5 +91,6 @@ CREATE INDEX IF NOT EXISTS idx_tips_user
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.songs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.show_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tips ENABLE ROW LEVEL SECURITY;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ClockIcon, RadioIcon, WalletIcon } from "@/components/icons";
 import { apiRequest } from "@/lib/api-client";
 import {
@@ -37,12 +38,16 @@ const STATUS_ORDER: Record<RequestStatus, number> = {
 const POLL_INTERVAL_MS = 5000;
 
 export function LivePanel({ initial }: { initial: LiveSnapshot }) {
+  const router = useRouter();
   const [data, setData] = useState<LiveSnapshot>(initial);
   const [refreshing, setRefreshing] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [closeNotice, setCloseNotice] = useState<string | null>(null);
 
   const inFlight = useRef(false);
 
@@ -121,6 +126,32 @@ export function LivePanel({ initial }: { initial: LiveSnapshot }) {
     setBusyKey(null);
   }
 
+  async function handleCloseShow() {
+    if (closing) return;
+    setClosing(true);
+    setActionError(null);
+    setCloseNotice(null);
+
+    const result = await apiRequest<{ session: { id: string } }>(
+      "/api/show-sessions",
+      { method: "POST" },
+    );
+
+    setClosing(false);
+    setConfirmClose(false);
+
+    if (!result.ok) {
+      setActionError(result.error);
+      return;
+    }
+
+    setCloseNotice(
+      "Show encerrado! Pedidos e gorjetas foram arquivados no histórico.",
+    );
+    await load();
+    router.refresh();
+  }
+
   const sortedRequests = [...data.requests].sort((a, b) => {
     const byStatus = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
     if (byStatus !== 0) return byStatus;
@@ -153,8 +184,48 @@ export function LivePanel({ initial }: { initial: LiveSnapshot }) {
           >
             {refreshing ? "Atualizando..." : "Atualizar agora"}
           </button>
+          {confirmClose ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void handleCloseShow()}
+                disabled={closing}
+                className="btn btn-danger btn-sm"
+              >
+                {closing ? "Encerrando..." : "Confirmar encerramento"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClose(false)}
+                disabled={closing}
+                className="btn btn-ghost btn-sm"
+              >
+                Cancelar
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmClose(true);
+                setCloseNotice(null);
+              }}
+              className="btn btn-secondary btn-sm"
+            >
+              Encerrar show
+            </button>
+          )}
         </div>
       </div>
+
+      {closeNotice && (
+        <p
+          role="status"
+          className="rounded-xl border border-mint-400/30 bg-mint-400/10 px-3.5 py-2.5 text-sm text-mint-400"
+        >
+          {closeNotice}
+        </p>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5">

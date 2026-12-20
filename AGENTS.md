@@ -42,6 +42,10 @@ O build precisa de `--webpack` neste ambiente (Turbopack falha com `Invalid syml
 - `src/components/panel/LibraryManager.tsx` + `src/app/painel/biblioteca/page.tsx`: biblioteca com busca/filtro e gestão de links públicos por música.
 - `src/app/b/[token]/page.tsx`: página pública somente leitura de uma música compartilhada (não expõe o token no HTML além da URL nem dados privados do dono).
 - `src/app/api/songs/[id]/share/route.ts`: `POST` cria/reaproveita token (só o dono), `DELETE` revoga.
+- `src/lib/repositories/show-sessions.ts`: `closeShowSession` (transação que cria a sessão e vincula pedidos/gorjetas em aberto) e `listShowSessionReports` (agregados calculados a partir dos registros arquivados).
+- `src/app/api/show-sessions/route.ts`: `POST` encerra o show atual (401 sem sessão, 422 sem atividade).
+- `src/components/panel/ShowHistory.tsx` + `src/app/painel/historico/page.tsx`: relatório por show encerrado e confirmação de gorjetas arquivadas (reusa `PATCH /api/tips/[id]`).
+- Painel ao vivo, contadores e gorjetas consideram apenas registros em aberto (`show_id IS NULL`); o público continua acompanhando pedidos antigos por `getPublicRequestStatuses`.
 - `src/lib/db.ts`: `createDb(filename)` (use `":memory:"` em testes), `getDb()` singleton com WAL em `data/narud.db`. Ignorado no git.
 - `src/lib/repositories/*`: todo SQL fica aqui (`users`, `sessions`, `songs`, `requests`, `tips`). Toda operação de escrita do músico recebe `userId` e filtra por ele.
 - `src/lib/pix.ts`: TLV + CRC16-CCITT; `buildPixPayload` monta BR Code estático (sem valor) ou dinâmico (com valor, txid). Chave Pix validada pelo próprio builder.
@@ -72,5 +76,6 @@ O build precisa de `--webpack` neste ambiente (Turbopack falha com `Invalid syml
 - Seed demo: `demo@narud.show` / `demo1234`, show em `/show/banda-horizonte`.
 - Grafia da marca **NaruD** ainda a confirmar com o usuário.
 - Fase 2 concluída: teleprompter, afinador cromático, biblioteca musical e links compartilhados (por música, revogáveis).
-- Migrações leves de schema ficam em `ensureMigrations` em `src/lib/db.ts` (ex.: coluna `share_token` adicionada a bancos antigos).
+- Histórico: “Encerrar show” no painel ao vivo arquiva pedidos/gorjetas em `show_sessions`; relatório em `/painel/historico`.
+- Migrações leves de schema ficam em `ensureMigrations` em `src/lib/db.ts` (ex.: `share_token` e `show_id` adicionados a bancos antigos).
 - Afinador depende de `getUserMedia` (HTTPS ou localhost) e do suporte do navegador a Web Audio.

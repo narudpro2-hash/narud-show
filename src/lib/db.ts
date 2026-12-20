@@ -40,10 +40,19 @@ CREATE TABLE IF NOT EXISTS songs (
 );
 CREATE INDEX IF NOT EXISTS idx_songs_user ON songs(user_id, active);
 
+CREATE TABLE IF NOT EXISTS show_sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  started_at TEXT NOT NULL,
+  ended_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_show_sessions_user ON show_sessions(user_id, ended_at);
+
 CREATE TABLE IF NOT EXISTS requests (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   song_id TEXT REFERENCES songs(id) ON DELETE SET NULL,
+  show_id TEXT REFERENCES show_sessions(id) ON DELETE SET NULL,
   song_title TEXT NOT NULL,
   song_artist TEXT NOT NULL DEFAULT '',
   guest_name TEXT NOT NULL DEFAULT '',
@@ -58,6 +67,7 @@ CREATE INDEX IF NOT EXISTS idx_requests_user ON requests(user_id, status, create
 CREATE TABLE IF NOT EXISTS tips (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  show_id TEXT REFERENCES show_sessions(id) ON DELETE SET NULL,
   amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
   guest_name TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL DEFAULT '',
@@ -83,6 +93,21 @@ function ensureMigrations(db: Db): void {
   db.exec(
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_songs_share ON songs(share_token)",
   );
+
+  // Sessões de show (histórico): vincula pedidos/gorjetas já encerrados.
+  for (const table of ["requests", "tips"]) {
+    const tableColumns = db
+      .prepare(`PRAGMA table_info(${table})`)
+      .all() as unknown as { name: string }[];
+    if (!tableColumns.some((column) => column.name === "show_id")) {
+      // SQLite não permite adicionar FK via ALTER; a coluna fica sem constraint
+      // em bancos antigos, mas os dados continuam consistentes por user_id.
+      db.exec(`ALTER TABLE ${table} ADD COLUMN show_id TEXT`);
+    }
+    db.exec(
+      `CREATE INDEX IF NOT EXISTS idx_${table}_show ON ${table}(user_id, show_id)`,
+    );
+  }
 }
 
 /**

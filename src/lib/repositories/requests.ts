@@ -103,7 +103,7 @@ export function listRequestsByUser(
   const rows = db
     .prepare(
       `SELECT ${COLUMNS} FROM requests
-       WHERE user_id = ?
+       WHERE user_id = ? AND show_id IS NULL
        ORDER BY created_at DESC
        LIMIT ?`,
     )
@@ -130,7 +130,7 @@ export function updateRequestStatus(
 export function countPendingRequests(db: Db, userId: string): number {
   const row = db
     .prepare(
-      "SELECT COUNT(*) AS total FROM requests WHERE user_id = ? AND status = 'pendente'",
+      "SELECT COUNT(*) AS total FROM requests WHERE user_id = ? AND show_id IS NULL AND status = 'pendente'",
     )
     .get(userId) as unknown as { total: number };
   return Number(row.total);

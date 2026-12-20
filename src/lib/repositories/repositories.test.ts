@@ -13,6 +13,10 @@ import {
   findUserBySessionToken,
 } from "./sessions";
 import {
+  closeShowSession,
+  listShowSessionReports,
+} from "./show-sessions";
+import {
   countSongs,
   createSong,
   deleteSong,
@@ -277,6 +281,86 @@ describe("tips", () => {
     expect(reverted?.receivedAt).toBeNull();
     expect(listTipsByUser(db, user.id)).toHaveLength(2);
     expect(second.status).toBe("informada");
+  });
+});
+
+describe("show sessions", () => {
+  it("encerra o show arquivando pedidos e gorjetas", () => {
+    const user = makeUser();
+    const song = makeSong(user.id);
+    const first = createRequest(db, {
+      userId: user.id,
+      songId: song.id,
+      songTitle: song.title,
+    });
+    createRequest(db, { userId: user.id, songTitle: "Livre" });
+    updateRequestStatus(db, user.id, first.id, "concluido");
+    const tip = createTip(db, { userId: user.id, amountCents: 1000 });
+    createTip(db, { userId: user.id, amountCents: 2500 });
+    updateTipStatus(db, user.id, tip.id, "recebida");
+
+    expect(listRequestsByUser(db, user.id)).toHaveLength(2);
+    expect(listTipsByUser(db, user.id)).toHaveLength(2);
+
+    const session = closeShowSession(db, user.id);
+    expect(session).not.toBeNull();
+
+    expect(listRequestsByUser(db, user.id)).toHaveLength(0);
+    expect(listTipsByUser(db, user.id)).toHaveLength(0);
+    expect(countPendingRequests(db, user.id)).toBe(0);
+    expect(tipsSummary(db, user.id)).toEqual({
+      totalCents: 0,
+      receivedCents: 0,
+      count: 0,
+    });
+
+    const reports = listShowSessionReports(db, user.id);
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({
+      id: session!.id,
+      requests: { total: 2, open: 1 },
+      tips: { count: 2, totalCents: 3500, receivedCents: 1000 },
+    });
+    expect(reports[0]!.pendingTips.map((item) => item.amountCents)).toEqual([
+      2500,
+    ]);
+  });
+
+  it("isola usuários e ignora show sem atividade", () => {
+    const owner = makeUser("dono@exemplo.com", "Dono", "dono");
+    const other = makeUser("outro@exemplo.com", "Outro", "outro");
+    createRequest(db, { userId: owner.id, songTitle: "Minha" });
+    createRequest(db, { userId: other.id, songTitle: "De outro" });
+
+    expect(closeShowSession(db, owner.id)).not.toBeNull();
+    expect(listShowSessionReports(db, other.id)).toHaveLength(0);
+    expect(listRequestsByUser(db, other.id)).toHaveLength(1);
+
+    expect(closeShowSession(db, other.id)).not.toBeNull();
+    expect(listShowSessionReports(db, other.id)).toHaveLength(1);
+    expect(listShowSessionReports(db, owner.id)).toHaveLength(1);
+
+    // Nada em aberto: não cria sessão vazia.
+    expect(closeShowSession(db, owner.id)).toBeNull();
+
+    // Novos pedidos depois do fechamento voltam ao painel ao vivo.
+    createRequest(db, { userId: owner.id, songTitle: "Nova" });
+    expect(listRequestsByUser(db, owner.id)).toHaveLength(1);
+    expect(listShowSessionReports(db, owner.id)).toHaveLength(1);
+  });
+
+  it("mantém gorjetas arquivadas confirmáveis pelo histórico", () => {
+    const user = makeUser();
+    const tip = createTip(db, { userId: user.id, amountCents: 1200 });
+    closeShowSession(db, user.id);
+
+    expect(updateTipStatus(db, user.id, tip.id, "recebida")?.status).toBe(
+      "recebida",
+    );
+
+    const reports = listShowSessionReports(db, user.id);
+    expect(reports[0]!.tips.receivedCents).toBe(1200);
+    expect(reports[0]!.pendingTips).toHaveLength(0);
   });
 });
 

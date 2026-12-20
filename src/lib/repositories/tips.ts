@@ -81,7 +81,7 @@ export function listTipsByUser(db: Db, userId: string, limit = 100): Tip[] {
   const rows = db
     .prepare(
       `SELECT ${COLUMNS} FROM tips
-       WHERE user_id = ?
+       WHERE user_id = ? AND show_id IS NULL
        ORDER BY created_at DESC
        LIMIT ?`,
     )
@@ -115,7 +115,7 @@ export function tipsSummary(
       `SELECT COUNT(*) AS count,
               COALESCE(SUM(amount_cents), 0) AS total,
               COALESCE(SUM(CASE WHEN status = 'recebida' THEN amount_cents ELSE 0 END), 0) AS received
-       FROM tips WHERE user_id = ?`,
+       FROM tips WHERE user_id = ? AND show_id IS NULL`,
     )
     .get(userId) as unknown as { count: number; total: number; received: number };
   return {
